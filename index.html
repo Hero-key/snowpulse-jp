@@ -694,7 +694,7 @@ async function fetchElevBatch(batch, elevKey) {
 
 async function refreshWeather() {
   const ut = document.getElementById("updatedText");
-  ut.textContent = "データ更新: 2026-12-29 18:40 JST（Open-Meteo 取得中...）";
+  ut.textContent = `データ更新: ${snowUpdatedAt}（Open-Meteo 取得中...）`;
   let okCount = 0;
   for (let i = 0; i < RESORTS.length; i += 10) {
     const batch = RESORTS.slice(i, i + 10);
@@ -728,8 +728,8 @@ async function refreshWeather() {
     } catch (e) { /* フォールバック継続 */ }
   }
   ut.textContent = okCount > 0
-    ? `データ更新: 2026-12-29 18:40 JST（LIVE天気 ${okCount}/${RESORTS.length}場取得済）`
-    : `データ更新: 2026-12-29 18:40 JST（天気: オフライン推計）`;
+    ? `データ更新: ${snowUpdatedAt}（LIVE天気 ${okCount}/${RESORTS.length}場取得済）`
+    : `データ更新: ${snowUpdatedAt}（天気: オフライン推計）`;
 }
 
 function renderAll() {
@@ -738,10 +738,37 @@ function renderAll() {
   renderContent();
   renderCompareTray();
 }
+ 
+let snowUpdatedAt = "2026-12-29 18:40 JST";
 
-document.addEventListener("DOMContentLoaded", () => {
+async function loadSnowJson() {
+  try {
+    // キャッシュを避けるため ?t=... を付ける
+    const res = await fetch(`./data/snow.json?t=${Date.now()}`);
+    if (!res.ok) return false;
+    const data = await res.json();
+    if (data.updated_at) snowUpdatedAt = data.updated_at;
+    if (data.resorts && typeof data.resorts === "object") {
+      RESORTS.forEach(r => {
+        const u = data.resorts[r.id];
+        if (u) Object.assign(r, u);
+      });
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function refreshAllData() {
+  await loadSnowJson();
+  await refreshWeather();
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
   renderAll();
-  refreshWeather();
+  await loadSnowJson();
+  await refreshWeather();
 });
 </script>
 </body>
