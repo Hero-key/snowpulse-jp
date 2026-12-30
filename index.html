@@ -727,11 +727,15 @@ async function refreshWeather() {
       renderContent();
     } catch (e) { /* フォールバック継続 */ }
   }
-  ut.textContent = okCount > 0
-    ? `データ更新: ${snowUpdatedAt}（LIVE天気 ${okCount}/${RESORTS.length}場取得済）`
-    : `データ更新: ${snowUpdatedAt}（天気: オフライン推計）`;
-}
+ 
+  const now = new Date();
+  const timeStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")} JST`;
 
+  ut.textContent = okCount > 0
+    ? `天気更新: ${timeStr}（LIVE ${okCount}/${RESORTS.length}場）｜ 積雪データ: ${snowUpdatedAt}`
+    : `天気更新: オフライン推計 ｜ 積雪データ: ${snowUpdatedAt}`;
+}
+ 
 function renderAll() {
   renderTabs();
   renderFilters();
