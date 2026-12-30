@@ -1,191 +1,558 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>SnowPulse JP｜全国スキー場 積雪・天気・比較</title>
-<style>
-  :root {
-    --bg: #0f172a;
-    --surface: #1e293b;
-    --surface2: #273549;
-    --border: #334155;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --accent: #38bdf8;
-    --accent-dark: #0284c7;
-    --green: #4ade80;
-    --yellow: #facc15;
-    --red: #f87171;
-    --purple: #c084fc;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.4;
-    padding-bottom: 84px;
-    -webkit-tap-highlight-color: transparent;
-  }
-  header {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    background: rgba(15, 23, 42, 0.94);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--border);
-    padding: 12px 14px 8px;
-  }
-  .header-top {
+ 11.5px;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
+    flex-direction: column;
+    gap: 3px;
   }
-  .brand {
-    font-size: 18px;
-    font-weight: 800;
-    letter-spacing: 0.3px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .brand span { color: var(--accent); }
-  .updated {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-  .icon-btn {
-    background: var(--surface);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .tabs {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding: 10px 14px;
-    scrollbar-width: none;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg);
-  }
-  .tabs::-webkit-scrollbar { display: none; }
-  .tab {
-    flex: 0 0 auto;
-    background: var(--surface);
-    color: var(--muted);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 6px 13px;
-    font-size: 12.5px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .tab.active {
-    background: var(--accent-dark);
-    color: #fff;
-    border-color: var(--accent);
-  }
-  .container { max-width: 1100px; margin: 0 auto; padding: 12px 14px; }
-  .kpis {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin-bottom: 12px;
-  }
-  .kpi {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 9px 10px;
-    text-align: center;
-  }
-  .kpi-val { font-size: 18px; font-weight: 800; color: var(--accent); }
-  .kpi-lbl { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 12px;
-    align-items: center;
-  }
-  .chip {
-    background: var(--surface);
-    color: var(--muted);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 5px 11px;
-    font-size: 11.5px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .chip.active {
-    background: rgba(56, 189, 248, 0.18);
+  .w-row { display: flex; justify-content: space-between; align-items: center; }
+  .w-tag { color: var(--muted); font-weight: 600; }
+  .comment { font-size: 11.5px; color: #cbd5e1; }
+  .badges { display: flex; flex-wrap: wrap; gap: 4px; }
+  .badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(56, 189, 248, 0.14);
     color: var(--accent);
-    border-color: var(--accent);
   }
-  .search-box {
-    flex: 1 1 150px;
-    background: var(--surface);
+  .badge.green { background: rgba(74, 222, 128, 0.14); color: var(--green); }
+  .badge.yellow { background: rgba(250, 204, 21, 0.14); color: var(--yellow); }
+  .badge.purple { background: rgba(192, 132, 252, 0.14); color: var(--purple); }
+  .card-actions { display: flex; gap: 6px; margin-top: auto; }
+  .btn {
+    flex: 1;
     border: 1px solid var(--border);
+    background: var(--bg);
     color: var(--text);
-    border-radius: 999px;
-    padding: 6px 12px;
+    border-radius: 8px;
+    padding: 7px;
     font-size: 12px;
-    outline: none;
+    font-weight: 700;
+    cursor: pointer;
   }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-    gap: 12px;
-  }
-  .card {
+  .btn.primary { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
+  .btn.cmp-on { background: rgba(74, 222, 128, 0.18); border-color: var(--green); color: var(--green); }
+  .rank-list { display: flex; flex-direction: column; gap: 12px; }
+  .rank-card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 13px;
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
+    padding: 14px;
   }
-  .card-head {
+  .rank-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .rank-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--accent-dark);
+    font-weight: 900;
+    margin-right: 6px;
+  }
+  .rank-score { font-size: 20px; font-weight: 900; color: var(--yellow); }
+  .bar-row { display: grid; grid-template-columns: 95px 1fr 38px; align-items: center; gap: 8px; font-size: 11px; margin-top: 5px; }
+  .bar-bg { height: 7px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; }
+  .compare-tray {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(15, 23, 42, 0.96);
+    border-top: 1px solid var(--accent);
+    padding: 10px 14px;
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
+    align-items: center;
+    gap: 10px;
+    z-index: 40;
   }
-  .resort-name { font-size: 15.5px; font-weight: 800; }
-  .resort-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-  .fav-btn {
-    background: transparent;
+  .compare-tray.hidden { display: none; }
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    z-index: 50;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 720px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 16px;
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .seg { display: inline-flex; background: var(--bg); border-radius: 8px; padding: 3px; gap: 4px; margin-bottom: 10px; }
+  .seg button {
     border: none;
-    font-size: 18px;
-    cursor: pointer;
-    line-height: 1;
+    background: transparent;
     color: var(--muted);
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
   }
-  .fav-btn.on { color: var(--yellow); }
-  .metrics {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 6px;
-    background: var(--bg);
-    border-radius: 10px;
-    padding: 8px;
+  .seg button.active { background: var(--accent-dark); color: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: 11px; }
+  .empty { text-align: center; padding: 40px 10px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 600px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .modal-bg { padding: 0; }
+    .modal { border-radius: 16px 16px 0 0; max-height: 90vh; }
   }
-  .m-val { font-size: 16px; font-weight: 800; }
-  .m-lbl { font-size: 10px; color: var(--muted); }
-  .diff-pos { color: var(--green); font-size: 11px; font-weight: 700; margin-left: 3px; }
-  .weather-box {
-    background: var(--surface2);
-    border-radius: 10px;
-    padding: 7px 9px;
-    font-size:
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <div class="brand">❄️ SnowPulse <span>JP</span></div>
+      <div class="updated" id="updatedText">データ更新: 2026-12-29 18:40 JST（天気: 取得待機中）</div>
+    </div>
+    <button class="icon-btn" onclick="refreshWeather()">🔄 天気更新</button>
+  </div>
+</header>
+
+<div class="tabs" id="tabs"></div>
+
+<div class="container">
+  <div id="kpiArea" class="kpis"></div>
+  <div id="filterArea" class="filters"></div>
+  <div id="contentArea"></div>
+</div>
+
+<div id="compareTray" class="compare-tray hidden">
+  <div id="compareCount" style="font-size:12.5px;font-weight:700;">比較選択: 0/4</div>
+  <div style="display:flex;gap:8px;">
+    <button class="icon-btn" onclick="clearCompare()">クリア</button>
+    <button class="icon-btn" style="background:var(--accent-dark);border-color:var(--accent);" onclick="openCompareModal()">比較表を開く</button>
+  </div>
+</div>
+
+<div id="detailModal" class="modal-bg" onclick="if(event.target===this)closeModal('detailModal')">
+  <div class="modal" id="detailBody"></div>
+</div>
+
+<div id="compareModal" class="modal-bg" onclick="if(event.target===this)closeModal('compareModal')">
+  <div class="modal" id="compareBody"></div>
+</div>
+
+<script>
+const AREAS = [
+  { id: "all", label: "すべて" },
+  { id: "daytrip_top5", label: "🏆 日帰り5選" },
+  { id: "fav", label: "★ お気に入り" },
+  { id: "hakuba", label: "白馬" },
+  { id: "yuzawa", label: "湯沢・苗場" },
+  { id: "myoko", label: "妙高・野沢" },
+  { id: "shiga", label: "志賀・菅平・軽井沢" },
+  { id: "kitakanto", label: "北関東" },
+  { id: "southtohoku", label: "南東北" },
+  { id: "northtohoku", label: "北東北" },
+  { id: "hokkaido", label: "北海道" }
+];
+
+const RESORTS = [
+  // 白馬（全10場）
+  { id:"happo", name:"白馬八方尾根", area:"hakuba", areaLabel:"白馬", snow:155, diff:60, quality:"パウダー", liftRate:82, lifts:[["ゴンドラ", "稼働"],["黒菱第3ペア", "稼働"],["リーゼン", "稼働"]], dayTripTokyo:true, accessScore:7, windResist:true, baseElev:760, topElev:1830, lat:36.697, lon:137.840, note:"上部黒菱は新雪60-70cm。リーゼン・名木山パブリックもオープン。" },
+  { id:"cortina", name:"白馬コルチナ", area:"hakuba", areaLabel:"白馬", snow:120, diff:50, quality:"パウダー", liftRate:100, lifts:[["全6基", "稼働"]], dayTripTokyo:true, accessScore:6, windResist:true, baseElev:860, topElev:1402, lat:36.774, lon:137.890, note:"気温-5.0℃。ほぼ全面滑走可・リフト全6基稼働。" },
+  { id:"tsugaike", name:"つがいけマウンテンリゾート", area:"hakuba", areaLabel:"白馬", snow:110, diff:30, quality:"パウダー", liftRate:75, lifts:[["ゴンドライヴ", "稼働"],["ハンの木高速", "運休"]], dayTripTokyo:true, accessScore:7, windResist:false, baseElev:800, topElev:1704, lat:36.758, lon:137.868, note:"ハンの木高速ペアリフトは機械点検のため運休。" },
+  { id:"iwatake", name:"白馬岩岳スノーフィールド", area:"hakuba", areaLabel:"白馬", snow:85, diff:20, quality:"圧雪・新雪", liftRate:78, lifts:[["ノア", "稼働"],["ビューC/D", "稼働"]], dayTripTokyo:true, accessScore:7, windResist:false, baseElev:750, topElev:1289, lat:36.721, lon:137.855, note:"12/29からビューC・ビューDコースがオープンし滑走エリア拡大。" },
+  { id:"goryu", name:"白馬五竜", area:"hakuba", areaLabel:"白馬", snow:105, diff:25, quality:"圧雪・新雪", liftRate:80, lifts:[["テレキャビン", "稼働"],["スカイフォー", "稼働"]], dayTripTokyo:true, accessScore:8, windResist:true, baseElev:750, topElev:1676, lat:36.663, lon:137.835, note:"スカイフォー運行・ナイター営業あり。一部雪薄い箇所注意。" },
+  { id:"hakuba47", name:"Hakuba47", area:"hakuba", areaLabel:"白馬", snow:105, diff:25, quality:"圧雪・新雪", liftRate:83, lifts:[["ゴンドラ", "稼働"],["Line-A/C", "稼働"]], dayTripTokyo:true, accessScore:8, windResist:true, baseElev:820, topElev:1614, lat:36.678, lon:137.832, note:"五竜と上部連絡可。パーク・カービングバーン良好。" },
+  { id:"norikura", name:"白馬乗鞍温泉", area:"hakuba", areaLabel:"白馬", snow:100, diff:30, quality:"パウダー", liftRate:70, lifts:[["アルプス第1/3", "稼働"]], dayTripTokyo:true, accessScore:6, windResist:true, baseElev:820, topElev:1300, lat:36.770, lon:137.878, note:"コルチナ隣接で深雪エリアが人気。" },
+  { id:"sanokasa", name:"白馬さのさか", area:"hakuba", areaLabel:"白馬", snow:70, diff:15, quality:"圧雪", liftRate:65, lifts:[["第2クワッド", "稼働"]], dayTripTokyo:true, accessScore:7, windResist:true, baseElev:740, topElev:1200, lat:36.625, lon:137.837, note:"湖畔ビューが美しい穴場スキー場。" },
+  { id:"kashimayari", name:"鹿島槍スキー場", area:"hakuba", areaLabel:"白馬", snow:85, diff:20, quality:"圧雪・新雪", liftRate:72, lifts:[["第2/6ペア", "稼働"]], dayTripTokyo:true, accessScore:7, windResist:false, baseElev:830, topElev:1550, lat:36.602, lon:137.826, note:"中綱・黒沢ゲレンデを中心に滑走可。" },
+  { id:"jiigatake", name:"爺ガ岳スキー場", area:"hakuba", areaLabel:"白馬", snow:60, diff:10, quality:"圧雪", liftRate:67, lifts:[["第1/2ペア", "稼働"]], dayTripTokyo:true, accessScore:7, windResist:true, baseElev:930, topElev:1230, lat:36.561, lon:137.810, note:"ファミリー・初心者向けの緩斜面が充実。" },
+
+  // 湯沢・苗場・南魚沼
+  { id:"kagura", name:"かぐら（みつまた・田代）", area:"yuzawa", areaLabel:"湯沢・苗場", snow:80, diff:10, quality:"新雪・圧雪", liftRate:85, lifts:[["みつまたロープウェイ", "稼働"],["かぐらゴンドラ", "稼働"]], dayTripTokyo:true, accessScore:12, windResist:false, baseElev:620, topElev:1845, lat:36.879, lon:138.758, note:"気温-5℃、北西の風3m。大部分滑走可能。" },
+  { id:"naeba", name:"苗場スキー場", area:"yuzawa", areaLabel:"湯沢・苗場", snow:40, diff:0, quality:"圧雪", liftRate:55, lifts:[["第3/5高速", "稼働"],["プリンスゴンドラ", "調整中"]], dayTripTokyo:true, accessScore:11, windResist:true, baseElev:900, topElev:1789, lat:36.794, lon:138.782, note:"気温-4℃。一部滑走可能（積雪少なめ）。" },
+  { id:"gala", name:"GALA湯沢", area:"yuzawa", areaLabel:"湯沢・苗場", snow:40, diff:0, quality:"圧雪", liftRate:50, lifts:[["ゴンドラ", "稼働"],["中央4コース", "稼働"]], dayTripTokyo:true, accessScore:15, windResist:false, baseElev:358, topElev:1181, lat:36.950, lon:138.795, note:"気温-1.2℃。駅直結でアクセス抜群。中央4コース営業。" },
+  { id:"joetsu", name:"上越国際スキー場", area:"yuzawa", areaLabel:"湯沢・苗場", snow:50, diff:5, quality:"圧雪", liftRate:60, lifts:[["長峰・当間", "一部稼働"]], dayTripTokyo:true, accessScore:12, windResist:true, baseElev:212, topElev:1017, lat:37.007, lon:138.828, note:"主要エリアを中心に滑走可能。" },
+  { id:"ishiuchi", name:"石打丸山スキー場", area:"yuzawa", areaLabel:"湯沢・苗場", snow:45, diff:5, quality:"圧雪", liftRate:62, lifts:[["サンライズエクスプレス", "稼働"]], dayTripTokyo:true, accessScore:13, windResist:true, baseElev:245, topElev:920, lat:36.968, lon:138.803, note:"中央口メインで営業中。" },
+  { id:"kandatsu", name:"神立スノーリゾート", area:"yuzawa", areaLabel:"湯沢・苗場", snow:30, diff:0, quality:"圧雪", liftRate:45, lifts:[["A/Cリフト", "稼働"]], dayTripTokyo:true, accessScore:14, windResist:true, baseElev:460, topElev:1000, lat:36.912, lon:138.801, note:"気温-2.5℃。6/16コース滑走可・5夜連続ナイター開始。" },
+  { id:"yuzawakogen", name:"湯沢高原スキー場", area:"yuzawa", areaLabel:"湯沢・苗場", snow:30, diff:0, quality:"圧雪", liftRate:50, lifts:[["ロープウェイ", "稼働"]], dayTripTokyo:true, accessScore:14, windResist:false, baseElev:370, topElev:1170, lat:36.935, lon:138.802, note:"気温0℃。山頂エリア中心に滑走可。" },
+  { id:"nakazato", name:"湯沢中里スノーリゾート", area:"yuzawa", areaLabel:"湯沢・苗場", snow:20, diff:0, quality:"湿雪・圧雪", liftRate:40, lifts:[["第2・第3リフト", "稼働"]], dayTripTokyo:true, accessScore:13, windResist:true, baseElev:458, topElev:702, lat:36.916, lon:138.842, note:"気温0℃。第2・第3リフト稼働。" },
+  { id:"iwappara", name:"岩原スキー場", area:"yuzawa", areaLabel:"湯沢・苗場", snow:15, diff:0, quality:"湿雪・圧雪", liftRate:35, lifts:[["中腹エリア", "稼働"]], dayTripTokyo:true, accessScore:13, windResist:true, baseElev:395, topElev:985, lat:36.930, lon:138.828, note:"気温0℃。中腹エリアのみ営業。" },
+  { id:"maiko", name:"舞子スノーリゾート", area:"yuzawa", areaLabel:"湯沢・苗場", snow:40, diff:5, quality:"圧雪", liftRate:60, lifts:[["ゴンドラ", "稼働"]], dayTripTokyo:true, accessScore:13, windResist:true, baseElev:260, topElev:920, lat:37.018, lon:138.868, note:"関越道ICすぐで日帰り利便性が高い。" },
+
+  // 妙高・野沢・斑尾
+  { id:"seki", name:"関温泉スキー場", area:"myoko", areaLabel:"妙高・野沢", snow:140, diff:25, quality:"パウダー", liftRate:85, lifts:[["第1・第2リフト", "稼働"]], dayTripTokyo:true, accessScore:7, windResist:true, baseElev:900, topElev:1230, lat:36.890, lon:138.174, note:"豪雪エリアで積雪140cm。ツリーラン・新雪好きに最適。" },
+  { id:"akakan", name:"赤倉観光リゾート", area:"myoko", areaLabel:"妙高・野沢", snow:80, diff:15, quality:"パウダー", liftRate:95, lifts:[["ゴンドラ", "稼働"],["全リフト", "稼働"]], dayTripTokyo:true, accessScore:8, windResist:true, baseElev:730, topElev:1500, lat:36.885, lon:138.163, note:"ゴンドラ・全リフト運行でロングランOK。" },
+  { id:"akakura", name:"赤倉温泉スキー場", area:"myoko", areaLabel:"妙高・野沢", snow:70, diff:10, quality:"圧雪・新雪", liftRate:78, lifts:[["大部分リフト", "稼働"]], dayTripTokyo:true, accessScore:8, windResist:true, baseElev:720, topElev:1210, lat:36.896, lon:138.176, note:"大部分滑走可。ナイター設備も充実。" },
+  { id:"nozawa", name:"野沢温泉スキー場", area:"myoko", areaLabel:"妙高・野沢", snow:70, diff:10, quality:"パウダー", liftRate:82, lifts:[["長坂ゴンドラ", "稼働"],["やまびこ", "稼働"]], dayTripTokyo:true, accessScore:10, windResist:false, baseElev:565, topElev:1650, lat:36.924, lon:138.452, note:"温泉街と合わせて楽しめる人気ゲレンデ。" },
+  { id:"suginohara", name:"妙高杉ノ原スキー場", area:"myoko", areaLabel:"妙高・野沢", snow:65, diff:10, quality:"圧雪・新雪", liftRate:80, lifts:[["ゴンドラ", "稼働"]], dayTripTokyo:true, accessScore:8, windResist:true, baseElev:731, topElev:1855, lat:36.854, lon:138.169, note:"山頂65cm・山麓30cm。ゴンドラ稼働で超ロングコース。" },
+  { id:"madarao", name:"斑尾高原スキー場", area:"myoko", areaLabel:"妙高・野沢", snow:54, diff:10, quality:"パウダー", liftRate:70, lifts:[["16コース滑走可", "稼働"]], dayTripTokyo:true, accessScore:10, windResist:true, baseElev:910, topElev:1350, lat:36.852, lon:138.366, note:"気温-2.1℃。16コース滑走可（50%以上）。" },
+  { id:"ikenotaira", name:"池の平温泉アルペンブリック", area:"myoko", areaLabel:"妙高・野沢", snow:50, diff:10, quality:"圧雪", liftRate:75, lifts:[["大部分", "稼働"],["第2ペア", "運休"]], dayTripTokyo:true, accessScore:8, windResist:true, baseElev:760, topElev:1500, lat:36.872, lon:138.169, note:"第2ペア運休中。ワイドなバーンでカービング◎。" },
+  { id:"tangram", name:"タングラムスキーサーカス", area:"myoko", areaLabel:"妙高・野沢", snow:50, diff:5, quality:"圧雪", liftRate:75, lifts:[["大部分リフト", "稼働"]], dayTripTokyo:true, accessScore:9, windResist:true, baseElev:780, topElev:1320, lat:36.842, lon:138.348, note:"斑尾と共通券で滑走範囲拡大可能。" },
+
+  // 志賀・菅平・軽井沢
+  { id:"shiga", name:"志賀高原", area:"shiga", areaLabel:"志賀・菅平・軽井沢", snow:50, diff:5, quality:"粉雪", liftRate:72, lifts:[["中央/焼額山", "稼働"]], dayTripTokyo:true, accessScore:9, windResist:true, baseElev:1340, topElev:2307, lat:36.709, lon:138.504, note:"天然雪100%の粉雪コンディション。気温低めで雪質良好。" },
+  { id:"sugadaira", name:"菅平高原スノーリゾート", area:"shiga", areaLabel:"志賀・菅平・軽井沢", snow:60, diff:0, quality:"人工雪・圧雪", liftRate:75, lifts:[["裏太郎/ダボス", "稼働"]], dayTripTokyo:true, accessScore:10, windResist:true, baseElev:1250, topElev:1650, lat:36.533, lon:138.352, note:"晴天率が高くバーンが締まっている。" },
+  { id:"karuizawa", name:"軽井沢プリンス", area:"shiga", areaLabel:"志賀・菅平・軽井沢", snow:50, diff:0, quality:"人工雪・圧雪", liftRate:70, lifts:[["くりの木/プリンス", "稼働"]], dayTripTokyo:true, accessScore:15, windResist:true, baseElev:940, topElev:1155, lat:36.337, lon:138.637, note:"新幹線1時間。都内日帰り最速クラス。" },
+
+  // 北関東
+  { id:"marunuma", name:"丸沼高原スキー場", area:"kitakanto", areaLabel:"北関東", snow:50, diff:5, quality:"圧雪・新雪", liftRate:68, lifts:[["ロープウェイ", "稼働"]], dayTripTokyo:true, accessScore:12, windResist:false, baseElev:1400, topElev:2000, lat:36.817, lon:139.349, note:"標高2,000mで雪質良好。一部滑走可。" },
+  { id:"kawaba", name:"川場スキー場", area:"kitakanto", areaLabel:"北関東", snow:50, diff:5, quality:"圧雪", liftRate:65, lifts:[["桜川/クリスタル", "稼働"]], dayTripTokyo:true, accessScore:13, windResist:true, baseElev:1250, topElev:1870, lat:36.737, lon:139.118, note:"首都圏から車でのアクセスが良好。" },
+  { id:"kusatsu", name:"草津温泉スキー場", area:"kitakanto", areaLabel:"北関東", snow:30, diff:0, quality:"圧雪", liftRate:55, lifts:[["天狗山", "稼働"]], dayTripTokyo:true, accessScore:10, windResist:true, baseElev:1245, topElev:1610, lat:36.628, lon:138.587, note:"温泉とセットで日帰り〜1泊におすすめ。" },
+  { id:"tanbara", name:"たんばらスキーパーク", area:"kitakanto", areaLabel:"北関東", snow:45, diff:5, quality:"圧雪", liftRate:65, lifts:[["センター", "稼働"]], dayTripTokyo:true, accessScore:13, windResist:true, baseElev:1250, topElev:1550, lat:36.774, lon:139.064, note:"緩中斜面中心で安定したバーン。" },
+  { id:"hunter", name:"ハンターマウンテン塩原", area:"kitakanto", areaLabel:"北関東", snow:40, diff:0, quality:"人工雪・圧雪", liftRate:60, lifts:[["ゴンドラ", "稼働"]], dayTripTokyo:true, accessScore:12, windResist:true, baseElev:1138, topElev:1638, lat:36.938, lon:139.726, note:"東北道経由でアクセス良好。" },
+  { id:"palcall", name:"パルコールつま恋", area:"kitakanto", areaLabel:"北関東", snow:45, diff:0, quality:"人工雪・圧雪", liftRate:65, lifts:[["ゴンドラ", "稼働"]], dayTripTokyo:true, accessScore:10, windResist:true, baseElev:1475, topElev:2100, lat:36.502, lon:138.510, note:"晴天率の高いロングゴンドラ。" },
+
+  // 南東北
+  { id:"zao", name:"蔵王温泉スキー場", area:"southtohoku", areaLabel:"南東北", snow:30, diff:5, quality:"圧雪", liftRate:55, lifts:[["ユートピア", "稼働"],["上の台ナイター", "稼働"]], dayTripTokyo:false, accessScore:5, windResist:false, baseElev:780, topElev:1661, lat:38.163, lon:140.405, note:"ユートピア40cm・山頂25cm。上の台ナイター12/29開始。" },
+  { id:"nekoma", name:"星野リゾート ネコマ マウンテン", area:"southtohoku", areaLabel:"南東北", snow:73, diff:10, quality:"乾雪", liftRate:70, lifts:[["南/北エリア", "一部稼働"]], dayTripTokyo:true, accessScore:9, windResist:true, baseElev:660, topElev:1590, lat:37.603, lon:140.008, note:"乾雪73cmで雪質良好。一部滑走可。" },
+  { id:"inawashiro", name:"猪苗代スキー場", area:"southtohoku", areaLabel:"南東北", snow:90, diff:20, quality:"新雪・圧雪", liftRate:75, lifts:[["中央/ミネロ", "稼働"]], dayTripTokyo:true, accessScore:10, windResist:true, baseElev:710, topElev:1255, lat:37.584, lon:140.123, note:"猪苗代湖を望む絶景バーン。新雪傾向。" },
+  { id:"grandeco", name:"グランデコスノーリゾート", area:"southtohoku", areaLabel:"南東北", snow:85, diff:15, quality:"パウダー", liftRate:78, lifts:[["ゴンドラ", "稼働"]], dayTripTokyo:false, accessScore:6, windResist:true, baseElev:1010, topElev:1590, lat:37.705, lon:140.116, note:"標高が高く極上のパウダースノー。" },
+
+  // 北東北
+  { id:"geto", name:"夏油高原スキー場", area:"northtohoku", areaLabel:"北東北", snow:125, diff:15, quality:"パウダー", liftRate:95, lifts:[["第1・第2ゴンドラ", "稼働"]], dayTripTokyo:false, accessScore:4, windResist:true, baseElev:640, topElev:1070, lat:39.217, lon:140.869, note:"豪雪パウダー・全面滑走可（12/26営業再開）。" },
+  { id:"appi", name:"安比高原スキー場", area:"northtohoku", areaLabel:"北東北", snow:80, diff:10, quality:"パウダー", liftRate:70, lifts:[["ゴンドラ", "稼働"]], dayTripTokyo:false, accessScore:4, windResist:true, baseElev:628, topElev:1328, lat:40.002, lon:140.966, note:"ロング圧雪バーンと新雪が魅力。" },
+
+  // 北海道
+  { id:"niseko", name:"ニセコ東急 グラン・ヒラフ", area:"hokkaido", areaLabel:"北海道", snow:130, diff:20, quality:"パウダー", liftRate:88, lifts:[["ゴンドラ", "稼働"],["キング第3", "稼働"]], dayTripTokyo:false, accessScore:1, windResist:false, baseElev:260, topElev:1200, lat:42.863, lon:140.699, note:"世界屈指のドライパウダー。" },
+  { id:"rusutsu", name:"ルスツリゾート", area:"hokkaido", areaLabel:"北海道", snow:40, diff:5, quality:"乾雪", liftRate:70, lifts:[["ウエストMt.", "稼働"]], dayTripTokyo:false, accessScore:1, windResist:true, baseElev:400, topElev:994, lat:42.748, lon:140.896, note:"ウエストMt. 40cm・気温-9℃。年末年始の大雪に期待。" },
+  { id:"furano", name:"富良野スキー場", area:"hokkaido", areaLabel:"北海道", snow:95, diff:15, quality:"パウダー", liftRate:82, lifts:[["ロープウェイ", "稼働"]], dayTripTokyo:false, accessScore:1, windResist:true, baseElev:235, topElev:1074, lat:43.324, lon:142.362, note:"内陸ならではの極上パウダースノー。" }
+];
+
+let state = {
+  tab: "all",
+  filters: { dayTrip: false, fresh: false, powder: false, highLift: false, windResist: false },
+  search: "",
+  favs: JSON.parse(localStorage.getItem("snowpulse_favs") || "[]"),
+  compare: [],
+  weather: {},
+  modalElev: "top"
+};
+
+function parseWmo(code) {
+  if (code === 0) return "☀️ 晴";
+  if (code <= 3) return "⛅ 曇";
+  if (code <= 48) return "🌫 霧";
+  if (code <= 67) return "🌧 雨";
+  if (code <= 77 || (code >= 85 && code <= 86)) return "❄️ 雪";
+  return "🌨 雪/雨";
+}
+
+function getFallbackWeather(r) {
+  const diffM = r.topElev - r.baseElev;
+  const baseT = Math.round((-1 - r.baseElev / 300) * 10) / 10;
+  const topT = Math.round((baseT - (diffM / 100) * 0.6) * 10) / 10;
+  const baseW = 3;
+  const topW = 7;
+  const daily = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(2026, 11, 29 + i);
+    const label = `${d.getMonth() + 1}/${d.getDate()}`;
+    return { date: label, snow: i % 2 === 0 ? 10 : 5, tMax: topT + 2, tMin: topT - 3, wMax: topW + 2, bMax: baseT + 2, bMin: baseT - 3, bW: baseW + 2 };
+  });
+  return { live: false, baseTemp: baseT, baseWind: baseW, baseCode: 71, topTemp: topT, topWind: topW, topCode: 73, daily };
+}
+
+function calcScore(r) {
+  const snowPt = Math.min(40, Math.round(r.snow * 0.2 + r.diff * 0.6));
+  const liftPt = Math.round((r.liftRate / 100) * 25);
+  const w = state.weather[r.id] || getFallbackWeather(r);
+  const windPenalty = w.topWind >= 12 ? 8 : w.topWind >= 8 ? 4 : 0;
+  const condPt = Math.max(4, Math.min(20, (r.windResist ? 18 : 13) - windPenalty + (w.topCode >= 71 ? 2 : 0)));
+  const accessPt = Math.min(15, r.accessScore);
+  return { total: snowPt + liftPt + condPt + accessPt, snowPt, liftPt, condPt, accessPt };
+}
+
+function renderTabs() {
+  const el = document.getElementById("tabs");
+  el.innerHTML = AREAS.map(a =>
+    `<button class="tab ${state.tab === a.id ? "active" : ""}" onclick="setTab('${a.id}')">${a.label}</button>`
+  ).join("");
+}
+
+function setTab(id) {
+  state.tab = id;
+  renderAll();
+}
+
+function toggleFilter(k) {
+  state.filters[k] = !state.filters[k];
+  renderAll();
+}
+
+function toggleFav(id) {
+  const i = state.favs.indexOf(id);
+  if (i >= 0) state.favs.splice(i, 1);
+  else state.favs.push(id);
+  localStorage.setItem("snowpulse_favs", JSON.stringify(state.favs));
+  renderAll();
+}
+
+function toggleCompare(id) {
+  const i = state.compare.indexOf(id);
+  if (i >= 0) state.compare.splice(i, 1);
+  else if (state.compare.length < 4) state.compare.push(id);
+  else alert("比較は最大4箇所まで選択できます。");
+  renderAll();
+}
+
+function clearCompare() {
+  state.compare = [];
+  renderAll();
+}
+
+function getFilteredResorts() {
+  return RESORTS.filter(r => {
+    if (state.tab === "fav" && !state.favs.includes(r.id)) return false;
+    if (state.tab !== "all" && state.tab !== "fav" && state.tab !== "daytrip_top5" && r.area !== state.tab) return false;
+    if (state.filters.dayTrip && !r.dayTripTokyo) return false;
+    if (state.filters.fresh && r.diff < 10) return false;
+    if (state.filters.powder && !(r.quality.includes("パウダー") || r.quality.includes("粉雪"))) return false;
+    if (state.filters.highLift && r.liftRate < 75) return false;
+    if (state.filters.windResist && !r.windResist) return false;
+    if (state.search && !(r.name + r.areaLabel + r.note).toLowerCase().includes(state.search.toLowerCase())) return false;
+    return true;
+  });
+}
+
+function renderKPIs(list) {
+  const avgSnow = list.length ? Math.round(list.reduce((s, r) => s + r.snow, 0) / list.length) : 0;
+  const maxSnow = list.length ? Math.max(...list.map(r => r.snow)) : 0;
+  const avgLift = list.length ? Math.round(list.reduce((s, r) => s + r.liftRate, 0) / list.length) : 0;
+  document.getElementById("kpiArea").innerHTML = `
+    <div class="kpi"><div class="kpi-val">${list.length}</div><div class="kpi-lbl">該当スキー場</div></div>
+    <div class="kpi"><div class="kpi-val">${maxSnow}<small style="font-size:11px">cm</small></div><div class="kpi-lbl">最大積雪</div></div>
+    <div class="kpi"><div class="kpi-val">${avgSnow}<small style="font-size:11px">cm</small></div><div class="kpi-lbl">平均積雪</div></div>
+    <div class="kpi"><div class="kpi-val">${avgLift}<small style="font-size:11px">%</small></div><div class="kpi-lbl">平均リフト稼働</div></div>
+  `;
+}
+
+function renderFilters() {
+  const fa = document.getElementById("filterArea");
+  if (state.tab === "daytrip_top5") { fa.innerHTML = ""; return; }
+  const defs = [
+    ["dayTrip", "🚃 都内日帰りOK"],
+    ["fresh", "❄️ 新雪+10cm↑"],
+    ["powder", "✨ パウダー/粉雪"],
+    ["highLift", "🚡 リフト稼働75%↑"],
+    ["windResist", "🛡 強風耐性あり"]
+  ];
+  fa.innerHTML = defs.map(([k, lbl]) =>
+    `<button class="chip ${state.filters[k] ? "active" : ""}" onclick="toggleFilter('${k}')">${lbl}</button>`
+  ).join("") + `<input class="search-box" placeholder="スキー場名で検索..." value="${state.search}" oninput="state.search=this.value;renderContent()">`;
+}
+
+function renderContent() {
+  const el = document.getElementById("contentArea");
+  if (state.tab === "daytrip_top5") {
+    const top5 = RESORTS.filter(r => r.dayTripTokyo)
+      .map(r => ({ r, s: calcScore(r) }))
+      .sort((a, b) => b.s.total - a.s.total)
+      .slice(0, 5);
+    renderKPIs(top5.map(x => x.r));
+    el.innerHTML = `<div class="rank-list">` + top5.map(({ r, s }, idx) => {
+      const w = state.weather[r.id] || getFallbackWeather(r);
+      const cmpOn = state.compare.includes(r.id);
+      return `
+        <div class="rank-card">
+          <div class="rank-top">
+            <div>
+              <div class="resort-name"><span class="rank-num">${idx + 1}</span>${r.name}</div>
+              <div class="resort-sub">${r.areaLabel} ｜ 積雪 ${r.snow}cm${r.diff > 0 ? ` (+${r.diff}cm)` : ""} ｜ リフト ${r.liftRate}% ｜ 山頂 ${w.topTemp}℃・${w.topWind}m/s</div>
+            </div>
+            <div class="rank-score">${s.total}<span style="font-size:11px;color:var(--muted)"> /100</span></div>
+          </div>
+          <div class="bar-row"><span>積雪・新雪</span><div class="bar-bg"><div class="bar-fill" style="width:${(s.snowPt/40)*100}%"></div></div><span>${s.snowPt}/40</span></div>
+          <div class="bar-row"><span>リフト稼働率</span><div class="bar-bg"><div class="bar-fill" style="width:${(s.liftPt/25)*100}%;background:var(--green)"></div></div><span>${s.liftPt}/25</span></div>
+          <div class="bar-row"><span>山頂風況・耐性</span><div class="bar-bg"><div class="bar-fill" style="width:${(s.condPt/20)*100}%;background:var(--purple)"></div></div><span>${s.condPt}/20</span></div>
+          <div class="bar-row"><span>アクセス性</span><div class="bar-bg"><div class="bar-fill" style="width:${(s.accessPt/15)*100}%;background:var(--yellow)"></div></div><span>${s.accessPt}/15</span></div>
+          <div class="comment" style="margin-top:8px;">${r.note}</div>
+          <div class="card-actions" style="margin-top:10px;">
+            <button class="btn primary" onclick="openDetail('${r.id}')">詳細・7日間予報</button>
+            <button class="btn ${cmpOn ? "cmp-on" : ""}" onclick="toggleCompare('${r.id}')">${cmpOn ? "✓ 比較中" : "＋ 比較"}</button>
+          </div>
+        </div>
+      `;
+    }).join("") + `</div>`;
+    return;
+  }
+
+  const list = getFilteredResorts();
+  renderKPIs(list);
+  if (!list.length) {
+    el.innerHTML = `<div class="empty">条件に一致するスキー場がありません。フィルターを緩めてみてください。</div>`;
+    return;
+  }
+  el.innerHTML = `<div class="grid">` + list.map(r => {
+    const w = state.weather[r.id] || getFallbackWeather(r);
+    const favOn = state.favs.includes(r.id);
+    const cmpOn = state.compare.includes(r.id);
+    return `
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="resort-name">${r.name}</div>
+            <div class="resort-sub">${r.areaLabel} ｜ ${r.baseElev}m〜${r.topElev}m</div>
+          </div>
+          <button class="fav-btn ${favOn ? "on" : ""}" onclick="toggleFav('${r.id}')">${favOn ? "★" : "☆"}</button>
+        </div>
+        <div class="metrics">
+          <div><div class="m-val">${r.snow}<small style="font-size:10px">cm</small>${r.diff > 0 ? `<span class="diff-pos">+${r.diff}</span>` : ""}</div><div class="m-lbl">積雪量</div></div>
+          <div><div class="m-val" style="font-size:13px">${r.quality}</div><div class="m-lbl">雪質</div></div>
+          <div><div class="m-val">${r.liftRate}<small style="font-size:10px">%</small></div><div class="m-lbl">リフト稼働</div></div>
+        </div>
+        <div class="weather-box">
+          <div class="w-row"><span class="w-tag">⛰ 山頂 (${r.topElev}m)</span><span>${parseWmo(w.topCode)} ${w.topTemp}℃ / 風${w.topWind}m</span></div>
+          <div class="w-row"><span class="w-tag">🏠 麓 (${r.baseElev}m)</span><span>${parseWmo(w.baseCode)} ${w.baseTemp}℃ / 風${w.baseWind}m</span></div>
+        </div>
+        <div class="badges">
+          ${r.dayTripTokyo ? `<span class="badge green">日帰りOK</span>` : ""}
+          ${r.diff >= 10 ? `<span class="badge">新雪+${r.diff}cm</span>` : ""}
+          ${r.windResist ? `<span class="badge purple">強風耐性</span>` : ""}
+          ${w.live ? `<span class="badge yellow">LIVE天気</span>` : ""}
+        </div>
+        <div class="comment">${r.note}</div>
+        <div class="card-actions">
+          <button class="btn primary" onclick="openDetail('${r.id}')">詳細・予報</button>
+          <button class="btn ${cmpOn ? "cmp-on" : ""}" onclick="toggleCompare('${r.id}')">${cmpOn ? "✓ 比較中" : "＋ 比較"}</button>
+        </div>
+      </div>
+    `;
+  }).join("") + `</div>`;
+}
+
+function renderCompareTray() {
+  const tray = document.getElementById("compareTray");
+  tray.classList.toggle("hidden", state.compare.length === 0);
+  document.getElementById("compareCount").textContent = `比較選択: ${state.compare.length}/4`;
+}
+
+function openDetail(id) {
+  const r = RESORTS.find(x => x.id === id);
+  const w = state.weather[id] || getFallbackWeather(r);
+  const elev = state.modalElev;
+  const rows = w.daily.map(d => elev === "top"
+    ? `<tr><td>${d.date}</td><td>${d.snow}cm</td><td>${d.tMin}〜${d.tMax}℃</td><td>${d.wMax}m/s</td></tr>`
+    : `<tr><td>${d.date}</td><td>${d.snow}cm</td><td>${d.bMin}〜${d.bMax}℃</td><td>${d.bW}m/s</td></tr>`
+  ).join("");
+  document.getElementById("detailBody").innerHTML = `
+    <div class="modal-head">
+      <div><h3 style="font-size:17px">${r.name}</h3><div class="resort-sub">${r.areaLabel} ｜ ${r.baseElev}m〜${r.topElev}m</div></div>
+      <button class="icon-btn" onclick="closeModal('detailModal')">✕ 閉じる</button>
+    </div>
+    <p style="font-size:12.5px;margin-bottom:10px;color:#cbd5e1">${r.note}</p>
+    <h4 style="font-size:13px;margin:8px 0 4px;">リフト稼働詳細（${r.liftRate}%）</h4>
+    <table><tr><th>リフト / エリア</th><th>状態</th></tr>
+      ${r.lifts.map(([n, st]) => `<tr><td>${n}</td><td style="color:${st.includes("運休") ? "var(--red)" : "var(--green)"};font-weight:700">${st}</td></tr>`).join("")}
+    </table>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
+      <h4 style="font-size:13px;">7日間予報（${w.live ? "Open-Meteo LIVE" : "推計フォールバック"}）</h4>
+      <div class="seg">
+        <button class="${elev === "top" ? "active" : ""}" onclick="state.modalElev='top';openDetail('${id}')">山頂</button>
+        <button class="${elev === "base" ? "active" : ""}" onclick="state.modalElev='base';openDetail('${id}')">麓</button>
+      </div>
+    </div>
+    <table><tr><th>日付</th><th>降雪量</th><th>気温</th><th>最大風速</th></tr>${rows}</table>
+  `;
+  document.getElementById("detailModal").classList.add("open");
+}
+
+function openCompareModal() {
+  const items = state.compare.map(id => RESORTS.find(r => r.id === id)).filter(Boolean);
+  const head = `<tr><th>項目</th>${items.map(r => `<th>${r.name}</th>`).join("")}</tr>`;
+  const row = (lbl, fn) => `<tr><td><b>${lbl}</b></td>${items.map(r => `<td>${fn(r)}</td>`).join("")}</tr>`;
+  document.getElementById("compareBody").innerHTML = `
+    <div class="modal-head"><h3>スキー場 横並び比較（${items.length}箇所）</h3><button class="icon-btn" onclick="closeModal('compareModal')">✕ 閉じる</button></div>
+    <div style="overflow-x:auto">
+      <table>${head}
+        ${row("積雪量", r => `${r.snow}cm (+${r.diff})`)}
+        ${row("雪質", r => r.quality)}
+        ${row("リフト稼働", r => `${r.liftRate}%`)}
+        ${row("標高(麓〜頂)", r => `${r.baseElev}〜${r.topElev}m`)}
+        ${row("山頂 天気", r => { const w = state.weather[r.id] || getFallbackWeather(r); return `${w.topTemp}℃ / ${w.topWind}m/s`; })}
+        ${row("麓 天気", r => { const w = state.weather[r.id] || getFallbackWeather(r); return `${w.baseTemp}℃ / ${w.baseWind}m/s`; })}
+        ${row("都内日帰り", r => r.dayTripTokyo ? "◎ 可" : "△ 泊まり")}
+        ${row("強風耐性", r => r.windResist ? "あり" : "やや弱い")}
+      </table>
+    </div>
+  `;
+  document.getElementById("compareModal").classList.add("open");
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+async function fetchElevBatch(batch, elevKey) {
+  const lats = batch.map(r => r.lat).join(",");
+  const lons = batch.map(r => r.lon).join(",");
+  const elevs = batch.map(r => elevKey === "top" ? r.topElev : r.baseElev).join(",");
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&elevation=${elevs}&current=temperature_2m,wind_speed_10m,weather_code&daily=snowfall_sum,temperature_2m_max,temperature_2m_min,wind_speed_10m_max&timezone=Asia%2FTokyo&wind_speed_unit=ms`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("API Error");
+  const json = await res.json();
+  return Array.isArray(json) ? json : [json];
+}
+
+async function refreshWeather() {
+  const ut = document.getElementById("updatedText");
+  ut.textContent = "データ更新: 2026-12-29 18:40 JST（Open-Meteo 取得中...）";
+  let okCount = 0;
+  for (let i = 0; i < RESORTS.length; i += 10) {
+    const batch = RESORTS.slice(i, i + 10);
+    try {
+      const [tops, bases] = await Promise.all([fetchElevBatch(batch, "top"), fetchElevBatch(batch, "base")]);
+      batch.forEach((r, idx) => {
+        const t = tops[idx], b = bases[idx];
+        const daily = t.daily.time.map((dt, di) => ({
+          date: dt.slice(5).replace("-", "/"),
+          snow: Math.round((t.daily.snowfall_sum[di] || 0) * 10) / 10,
+          tMax: Math.round(t.daily.temperature_2m_max[di]),
+          tMin: Math.round(t.daily.temperature_2m_min[di]),
+          wMax: Math.round(t.daily.wind_speed_10m_max[di]),
+          bMax: Math.round(b.daily.temperature_2m_max[di]),
+          bMin: Math.round(b.daily.temperature_2m_min[di]),
+          bW: Math.round(b.daily.wind_speed_10m_max[di])
+        }));
+        state.weather[r.id] = {
+          live: true,
+          topTemp: Math.round(t.current.temperature_2m * 10) / 10,
+          topWind: Math.round(t.current.wind_speed_10m * 10) / 10,
+          topCode: t.current.weather_code,
+          baseTemp: Math.round(b.current.temperature_2m * 10) / 10,
+          baseWind: Math.round(b.current.wind_speed_10m * 10) / 10,
+          baseCode: b.current.weather_code,
+          daily
+        };
+        okCount++;
+      });
+      renderContent();
+    } catch (e) { /* フォールバック継続 */ }
+  }
+  ut.textContent = okCount > 0
+    ? `データ更新: 2026-12-29 18:40 JST（LIVE天気 ${okCount}/${RESORTS.length}場取得済）`
+    : `データ更新: 2026-12-29 18:40 JST（天気: オフライン推計）`;
+}
+
+function renderAll() {
+  renderTabs();
+  renderFilters();
+  renderContent();
+  renderCompareTray();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderAll();
+  refreshWeather();
+});
+</script>
+</body>
+</html>
