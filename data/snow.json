@@ -1,30 +1,34 @@
 {
-  "updated_at": "2026-12-31 10:25 JST",
-  "source": "Open-Meteo (snow_depth / snowfall_sum)",
+  "updated_at": "2026-12-31 13:53 JST",
+  "source": "Open-Meteo (46/46) + Portal (9/15)",
   "resorts": {
     "happo": {
       "snow": 190,
       "diff": 8
     },
     "cortina": {
-      "snow": 67,
-      "diff": 6
+      "snow": 0,
+      "diff": 6,
+      "note": "クローズ"
     },
     "tsugaike": {
       "snow": 106,
       "diff": 8
     },
     "iwatake": {
-      "snow": 106,
-      "diff": 5
+      "snow": 45,
+      "diff": 5,
+      "note": "一部滑走可"
     },
     "goryu": {
-      "snow": 145,
-      "diff": 8
+      "snow": 10,
+      "diff": 8,
+      "note": "一部滑走可"
     },
     "hakuba47": {
-      "snow": 145,
-      "diff": 8
+      "snow": 70,
+      "diff": 8,
+      "note": "一部滑走可"
     },
     "norikura": {
       "snow": 67,
@@ -43,16 +47,18 @@
       "diff": 1
     },
     "kagura": {
-      "snow": 48,
-      "diff": 22
+      "snow": 40,
+      "diff": 22,
+      "note": "一部滑走可"
     },
     "naeba": {
       "snow": 48,
       "diff": 17
     },
     "gala": {
-      "snow": 50,
-      "diff": 25
+      "snow": 60,
+      "diff": 25,
+      "note": "一部滑走可"
     },
     "joetsu": {
       "snow": 44,
@@ -95,8 +101,9 @@
       "diff": 12
     },
     "nozawa": {
-      "snow": 51,
-      "diff": 14
+      "snow": 60,
+      "diff": 14,
+      "note": "クローズ"
     },
     "suginohara": {
       "snow": 71,
@@ -115,8 +122,9 @@
       "diff": 11
     },
     "shiga": {
-      "snow": 38,
-      "diff": 11
+      "snow": 90,
+      "diff": 11,
+      "note": "クローズ"
     },
     "sugadaira": {
       "snow": 17,
@@ -175,8 +183,9 @@
       "diff": 6
     },
     "niseko": {
-      "snow": 91,
-      "diff": 3
+      "snow": 0,
+      "diff": 3,
+      "note": "クローズ"
     },
     "rusutsu": {
       "snow": 58,
