@@ -1,189 +1,189 @@
 {
-  "updated_at": "2026-12-30 23:39 JST",
+  "updated_at": "2026-12-31 10:25 JST",
   "source": "Open-Meteo (snow_depth / snowfall_sum)",
   "resorts": {
     "happo": {
-      "snow": 196,
-      "diff": 41
+      "snow": 190,
+      "diff": 8
     },
     "cortina": {
-      "snow": 70,
-      "diff": 35
+      "snow": 67,
+      "diff": 6
     },
     "tsugaike": {
-      "snow": 110,
-      "diff": 38
+      "snow": 106,
+      "diff": 8
     },
     "iwatake": {
-      "snow": 110,
-      "diff": 28
+      "snow": 106,
+      "diff": 5
     },
     "goryu": {
-      "snow": 150,
-      "diff": 41
+      "snow": 145,
+      "diff": 8
     },
     "hakuba47": {
-      "snow": 150,
-      "diff": 41
+      "snow": 145,
+      "diff": 8
     },
     "norikura": {
-      "snow": 70,
-      "diff": 16
+      "snow": 67,
+      "diff": 3
     },
     "sanokasa": {
+      "snow": 42,
+      "diff": 4
+    },
+    "kashimayari": {
+      "snow": 145,
+      "diff": 3
+    },
+    "jiigatake": {
+      "snow": 42,
+      "diff": 1
+    },
+    "kagura": {
+      "snow": 48,
+      "diff": 22
+    },
+    "naeba": {
+      "snow": 48,
+      "diff": 17
+    },
+    "gala": {
+      "snow": 50,
+      "diff": 25
+    },
+    "joetsu": {
       "snow": 44,
       "diff": 23
     },
-    "kashimayari": {
-      "snow": 150,
-      "diff": 15
-    },
-    "jiigatake": {
-      "snow": 44,
-      "diff": 9
-    },
-    "kagura": {
-      "snow": 51,
-      "diff": 8
-    },
-    "naeba": {
-      "snow": 51,
-      "diff": 6
-    },
-    "gala": {
-      "snow": 55,
-      "diff": 10
-    },
-    "joetsu": {
-      "snow": 48,
-      "diff": 9
-    },
     "ishiuchi": {
-      "snow": 48,
-      "diff": 8
+      "snow": 44,
+      "diff": 25
     },
     "kandatsu": {
-      "snow": 55,
-      "diff": 8
+      "snow": 50,
+      "diff": 26
     },
     "yuzawakogen": {
-      "snow": 55,
-      "diff": 10
+      "snow": 50,
+      "diff": 25
     },
     "nakazato": {
-      "snow": 48,
-      "diff": 8
+      "snow": 44,
+      "diff": 26
     },
     "iwappara": {
-      "snow": 48,
-      "diff": 8
+      "snow": 44,
+      "diff": 26
     },
     "maiko": {
-      "snow": 47,
-      "diff": 12
+      "snow": 44,
+      "diff": 28
     },
     "seki": {
-      "snow": 78,
-      "diff": 26
+      "snow": 72,
+      "diff": 12
     },
     "akakan": {
-      "snow": 75,
-      "diff": 26
+      "snow": 71,
+      "diff": 12
     },
     "akakura": {
-      "snow": 78,
-      "diff": 26
+      "snow": 72,
+      "diff": 12
     },
     "nozawa": {
-      "snow": 56,
-      "diff": 9
+      "snow": 51,
+      "diff": 14
     },
     "suginohara": {
-      "snow": 75,
-      "diff": 17
+      "snow": 71,
+      "diff": 8
     },
     "madarao": {
-      "snow": 39,
-      "diff": 5
+      "snow": 37,
+      "diff": 11
     },
     "ikenotaira": {
-      "snow": 75,
-      "diff": 17
+      "snow": 71,
+      "diff": 8
     },
     "tangram": {
-      "snow": 39,
-      "diff": 5
+      "snow": 37,
+      "diff": 11
     },
     "shiga": {
-      "snow": 40,
-      "diff": 6
+      "snow": 38,
+      "diff": 11
     },
     "sugadaira": {
       "snow": 17,
-      "diff": 1
+      "diff": 4
     },
     "karuizawa": {
       "snow": 15,
       "diff": 0
     },
     "marunuma": {
-      "snow": 34,
-      "diff": 1
+      "snow": 32,
+      "diff": 3
     },
     "kawaba": {
-      "snow": 10,
-      "diff": 2
+      "snow": 9,
+      "diff": 8
     },
     "kusatsu": {
-      "snow": 34,
-      "diff": 4
+      "snow": 33,
+      "diff": 8
     },
     "tanbara": {
-      "snow": 29,
-      "diff": 2
+      "snow": 26,
+      "diff": 8
     },
     "hunter": {
-      "snow": 5,
-      "diff": 0
+      "snow": 3,
+      "diff": 2
     },
     "palcall": {
-      "snow": 32,
-      "diff": 0
+      "snow": 33,
+      "diff": 1
     },
     "zao": {
-      "snow": 25,
-      "diff": 4
+      "snow": 26,
+      "diff": 3
     },
     "nekoma": {
-      "snow": 23,
-      "diff": 7
+      "snow": 21,
+      "diff": 2
     },
     "inawashiro": {
-      "snow": 23,
-      "diff": 4
+      "snow": 21,
+      "diff": 1
     },
     "grandeco": {
-      "snow": 45,
-      "diff": 7
+      "snow": 42,
+      "diff": 5
     },
     "geto": {
       "snow": 43,
-      "diff": 3
+      "diff": 12
     },
     "appi": {
-      "snow": 54,
-      "diff": 4
+      "snow": 53,
+      "diff": 6
     },
     "niseko": {
-      "snow": 84,
-      "diff": 4
+      "snow": 91,
+      "diff": 3
     },
     "rusutsu": {
-      "snow": 51,
-      "diff": 1
+      "snow": 58,
+      "diff": 3
     },
     "furano": {
-      "snow": 58,
+      "snow": 61,
       "diff": 2
     }
   }
