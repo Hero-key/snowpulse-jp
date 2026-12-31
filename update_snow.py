@@ -1,12 +1,21 @@
 import json
+import re
+import time
 import urllib.request
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
+import requests
+from bs4 import BeautifulSoup
+
 JST = timezone(timedelta(hours=9))
 now_str = datetime.now(JST).strftime("%Y-%m-%d %H:%M JST")
 
-# 全46スキー場のID・緯度・経度・山頂標高（index.htmlと同一）
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+}
+
+# 全46スキー場のID・緯度・経度・山頂標高（Open-Meteoフォールバック用）
 RESORTS = [
     ("happo", 36.697, 137.840, 1830),
     ("cortina", 36.774, 137.890, 1402),
@@ -56,7 +65,27 @@ RESORTS = [
     ("furano", 43.324, 142.362, 1074),
 ]
 
-def fetch_batch(batch):
+# SURF&SNOW の各スキー場URL（必要に応じて残りの場も追記できます）
+PORTAL_URLS = {
+    "happo": "https://surfsnow.jp/guide/htm/r0021s.htm",
+    "cortina": "https://surfsnow.jp/guide/htm/r0033s.htm",
+    "tsugaike": "https://surfsnow.jp/guide/htm/r0022s.htm",
+    "iwatake": "https://surfsnow.jp/guide/htm/r0024s.htm",
+    "goryu": "https://surfsnow.jp/guide/htm/r0023s.htm",
+    "hakuba47": "https://surfsnow.jp/guide/htm/r0025s.htm",
+    "kagura": "https://surfsnow.jp/guide/htm/r0074s.htm",
+    "naeba": "https://surfsnow.jp/guide/htm/r0075s.htm",
+    "gala": "https://surfsnow.jp/guide/htm/r0077s.htm",
+    "nozawa": "https://surfsnow.jp/guide/htm/r0015s.htm",
+    "shiga": "https://surfsnow.jp/guide/htm/r0019s.htm",
+    "marunuma": "https://surfsnow.jp/guide/htm/r0063s.htm",
+    "kawaba": "https://surfsnow.jp/guide/htm/r0064s.htm",
+    "zao": "https://surfsnow.jp/guide/htm/r0128s.htm",
+    "niseko": "https://surfsnow.jp/guide/htm/r0232s.htm",
+}
+
+
+def fetch_open_meteo_batch(batch):
     lats = ",".join(str(r[1]) for r in batch)
     lons = ",".join(str(r[2]) for r in batch)
     elevs = ",".join(str(r[3]) for r in batch)
@@ -71,6 +100,38 @@ def fetch_batch(batch):
         data = json.loads(resp.read().decode("utf-8"))
     return data if isinstance(data, list) else [data]
 
+
+def parse_portal(url):
+    """ポータルページから積雪・リフト稼働率・滑走可否を抽出"""
+    resp = requests.get(url, headers=HEADERS, timeout=15)
+    if resp.status_code != 200:
+        return None
+    soup = BeautifulSoup(resp.text, "html.parser")
+    text = soup.get_text(" ", strip=True)
+    out = {}
+
+    # 滑走可否
+    for status in ("全面可", "一部可", "一部滑走可", "全面滑走可", "準備中", "クローズ"):
+        if status in text:
+            out["status"] = status
+            break
+
+    # 積雪量（例: 積雪 150cm）
+    m_snow = re.search(r"積雪[^\d]{0,10}(\d{1,3})\s*cm", text)
+    if m_snow:
+        out["snow"] = int(m_snow.group(1))
+
+    # リフト運行数（例: リフト 8 / 10）
+    m_lift = re.search(r"(\d{1,2})\s*/\s*(\d{1,2})\s*(?:基|本)?", text)
+    if m_lift:
+        running, total = int(m_lift.group(1)), int(m_lift.group(2))
+        if 0 < total <= 60 and running <= total:
+            out["liftRate"] = round((running / total) * 100)
+            out["liftText"] = f"{running}/{total}基"
+
+    return out if out else None
+
+
 out_path = Path("data/snow.json")
 out_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -82,12 +143,14 @@ if out_path.exists():
         existing = {}
 
 resorts_data = existing.get("resorts", {})
-ok = 0
+ok_meteo = 0
+ok_portal = 0
 
+# 1. Open-Meteo で全46場の積雪深・降雪量を取得
 for i in range(0, len(RESORTS), 10):
-    batch = RESORTS[i:i+10]
+    batch = RESORTS[i:i + 10]
     try:
-        results = fetch_batch(batch)
+        results = fetch_open_meteo_batch(batch)
         for (rid, _, _, _), item in zip(batch, results):
             depths = [d for d in item.get("hourly", {}).get("snow_depth", []) if d is not None]
             snow_cm = round(depths[-1] * 100) if depths else None
@@ -100,15 +163,33 @@ for i in range(0, len(RESORTS), 10):
                 entry["snow"] = snow_cm
             entry["diff"] = max(0, diff_cm)
             resorts_data[rid] = entry
-            ok += 1
+            ok_meteo += 1
     except Exception as e:
-        print(f"Batch {i} failed: {e}")
+        print(f"Open-Meteo batch {i} failed: {e}")
+
+# 2. ポータルサイトからリフト稼働率・滑走可否・公式積雪量を取得して上書き
+for rid, url in PORTAL_URLS.items():
+    try:
+        parsed = parse_portal(url)
+        if parsed:
+            entry = resorts_data.get(rid, {})
+            if "snow" in parsed:
+                entry["snow"] = parsed["snow"]
+            if "liftRate" in parsed:
+                entry["liftRate"] = parsed["liftRate"]
+            if "status" in parsed:
+                entry["note"] = parsed["status"] + (f"（リフト {parsed['liftText']}）" if "liftText" in parsed else "")
+            resorts_data[rid] = entry
+            ok_portal += 1
+        time.sleep(0.8)  # 相手サーバーへの負荷軽減
+    except Exception as e:
+        print(f"Portal fetch failed for {rid}: {e}")
 
 payload = {
     "updated_at": now_str,
-    "source": "Open-Meteo (snow_depth / snowfall_sum)",
+    "source": f"Open-Meteo ({ok_meteo}/{len(RESORTS)}) + Portal ({ok_portal}/{len(PORTAL_URLS)})",
     "resorts": resorts_data,
 }
 
 out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-print(f"Updated {ok}/{len(RESORTS)} resorts at {now_str}")
+print(f"Done at {now_str}: Open-Meteo {ok_meteo}/{len(RESORTS)}, Portal {ok_portal}/{len(PORTAL_URLS)}")
