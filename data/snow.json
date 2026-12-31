@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 13:53 JST",
+  "updated_at": "2026-12-31 13:59 JST",
   "source": "Open-Meteo (46/46) + Portal (9/15)",
   "resorts": {
     "happo": {
@@ -9,7 +9,7 @@
     "cortina": {
       "snow": 0,
       "diff": 6,
-      "note": "クローズ"
+      "note": "滑走可"
     },
     "tsugaike": {
       "snow": 106,
@@ -103,7 +103,7 @@
     "nozawa": {
       "snow": 60,
       "diff": 14,
-      "note": "クローズ"
+      "note": "滑走可"
     },
     "suginohara": {
       "snow": 71,
