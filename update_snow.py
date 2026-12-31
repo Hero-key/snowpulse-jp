@@ -100,7 +100,6 @@ def fetch_open_meteo_batch(batch):
         data = json.loads(resp.read().decode("utf-8"))
     return data if isinstance(data, list) else [data]
 
-
 def parse_portal(url):
     """ポータルページから積雪・リフト稼働率・滑走可否を抽出"""
     resp = requests.get(url, headers=HEADERS, timeout=15)
@@ -110,19 +109,23 @@ def parse_portal(url):
     text = soup.get_text(" ", strip=True)
     out = {}
 
-    # 滑走可否
-    for status in ("全面可", "一部可", "一部滑走可", "全面滑走可", "準備中", "クローズ"):
-        if status in text:
-            out["status"] = status
-            break
-
     # 積雪量（例: 積雪 150cm）
     m_snow = re.search(r"積雪[^\d]{0,10}(\d{1,3})\s*cm", text)
     if m_snow:
         out["snow"] = int(m_snow.group(1))
 
-    # リフト運行数（例: リフト 8 / 10）
-    m_lift = re.search(r"(\d{1,2})\s*/\s*(\d{1,2})\s*(?:基|本)?", text)
+    # 滑走可否（誤検出を防ぐため、滑走可系を先に判定）
+    for status in ("全面滑走可", "全面可", "一部滑走可", "一部可", "滑走可", "準備中"):
+        if status in text:
+            out["status"] = status
+            break
+    if "status" not in out and out.get("snow", 0) == 0 and "クローズ" in text:
+        out["status"] = "クローズ"
+
+    # リフト運行数（例: リフト 8 / 10、運行 8本 / 全10本 等）
+    m_lift = re.search(r"リフト[^\d]{0,15}(\d{1,2})\s*(?:基|本)?\s*/\s*(?:全)?(\d{1,2})\s*(?:基|本)?", text)
+    if not m_lift:
+        m_lift = re.search(r"(\d{1,2})\s*/\s*(\d{1,2})\s*(?:基|本)", text)
     if m_lift:
         running, total = int(m_lift.group(1)), int(m_lift.group(2))
         if 0 < total <= 60 and running <= total:
@@ -130,7 +133,6 @@ def parse_portal(url):
             out["liftText"] = f"{running}/{total}基"
 
     return out if out else None
-
 
 out_path = Path("data/snow.json")
 out_path.parent.mkdir(parents=True, exist_ok=True)
