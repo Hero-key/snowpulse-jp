@@ -4,7 +4,7 @@ on:
   schedule:
     # 毎日 朝6:00 (JST) に自動実行（UTC 21:00）
     - cron: '0 21 * * *'
-  workflow_dispatch: # ← これでスマホから手動ボタンで実行できます
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -20,6 +20,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
 
       - name: Run update script
         run: python update_snow.py
